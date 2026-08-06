@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "atrium-tools": {
+      "command": "uv",
+      "args": ["run", "python", "mcp_server.py"],
+      "env": {
+        "ATRIUM_API": "http://127.0.0.1:8000"
+      }
+    }
+  }
+}
