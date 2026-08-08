@@ -1,5 +1,10 @@
 # atrium agent swarm
 
+**[▶ Live studio](https://rppol.github.io/atrium-agent-swarm/)** — plan a room, swap
+any piece, see the engine's verdict. Static replay of real `app/geometry.py`
+output; run it locally with `make studio` to have the engine judge every edit live.
+
+
 A working multi-agent system that implements [atrium's](https://www.atrium.com) own
 published agent model — Iris, Nova and Atlas — against a real apartment floor plan and
 75 real amazon.sa listings.
