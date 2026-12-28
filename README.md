@@ -1,227 +1,197 @@
-# atrium agent swarm
+# Atrium
 
-**[▶ Live studio](https://rppol.github.io/atrium-agent-swarm/)** — plan a room, swap
-any piece, see the engine's verdict. Static replay of real `app/geometry.py`
-output; run it locally with `make studio` to have the engine judge every edit live.
+A team of agents that designs a home, with a geometry engine that has the last word.
 
+**[Live studio](https://rppol.github.io/atrium/)**: plan a room, swap any piece, and see
+the engine's verdict. The public site replays recorded output of `app/geometry.py`. Run
+`make studio` to have the engine judge every edit live.
 
-A working multi-agent system that implements [atrium's](https://www.atrium.com) own
-published agent model — Iris, Nova and Atlas — against a real apartment floor plan and
-465 real amazon.sa listings.
+<img src="docs/img/route-bedroom.svg" width="900" alt="Delivery route for a 218cm sofa, blocked at the 75cm bedroom door">
 
-**The one idea:** the LLM proposes, Python verifies. No agent decides whether a sofa
-fits. That is computed deterministically and handed to the agents as a fact they may not
-override.
+**The one idea: the model proposes, geometry decides.** Agents take the request, lay out
+the room, and pick real products. None of them may say that a sofa fits. Python computes
+that, and the agents must accept the answer.
 
-atrium already ships an "AI Floor Planner" — it is named on their
-[services page](https://www.atrium.com/services). So the contribution here is not the
-idea of planning a room. It is the discipline of **refusing to assert a spatial fact the
-engine cannot verify**, which is the mechanism behind the one number atrium sells vendors
-on: *"27%-43% reduction in returns driven by better fit"*. Their own
-[AI agent terms](https://www.atrium.com/terms-ai-agent) disclaim liability for whether an
-item can actually be *"delivered, moved in, installed"* through *"doorways, hallways,
-stairs, and elevators"*. This system checks that instead of disclaiming it.
-
-Every atrium figure quoted in this repo was re-fetched from the live site on 2026-08-08
-by a second client and checked against the constants in `app/main.py` — see
-[`kb/raw/source-verification.json`](kb/raw/source-verification.json). Nothing was
-contradicted; one page renders client-side and is labelled unverified rather than
-assumed.
-
-```
-Claude Code subagents        MCP shim  →   FastAPI   →   ChromaDB
-  iris-guide      intake, routing        geometry.py     atrium_kb  (78)
-  nova-designer   layout slots           (deterministic, products  (465)
-  atlas-advisor     product sourcing       369 tests)      design_principles (13)
-  fit-auditor      adversarial re-check
-  atrium-judge      LLM-as-judge eval
-  surveyor         floor plan → geometry
-  catalog-normalizer  listing parser
-```
-
-No LLM APIs are called at runtime. Embeddings are local (`all-MiniLM-L6-v2`); all
-reasoning is Claude Code subagents.
-
----
-
-## Why this exists
-
-atrium sells vendors on a **27–43% reduction in returns "driven by better fit,
-visualization and expectations"**. Their AI Agent policy simultaneously disclaims liability
-for whether *"an item (e.g. a sofa) cannot be delivered, moved in, installed"* through
-*"doorways, hallways, stairs, and elevators"*.
-
-This closes that gap. Two checks, deliberately separate because they fail independently:
+Two checks run on every item. They are separate because they fail independently:
 
 | | question | dimensions used |
 |---|---|---|
 | `check_fit` | does it work **in** the room? | assembled |
 | `check_access_path` | can it **get to** the room? | carton, where published |
 
+The second is the check a shopper normally has to do alone: can it get through the door?
 On the real floor plan in `data/home.json`:
 
 ```
 $ uv run python cli.py access unit01 living_dining 218 95 84
-PASS   — "flat entrance (door 90x210cm): clears at 84x95cm — must be carried on its side."
+PASS   "flat entrance (door 90x210cm): clears at 84x95cm — must be carried on its side."
 
 $ uv run python cli.py access unit01 bedroom 218 95 84
-FAIL   — "room door (door 75x210cm): item 218x95x84cm cannot pass in any orientation."
+FAIL   "room door (door 75x210cm): item 218x95x84cm cannot pass in any orientation."
 ```
 
-Same sofa. Different room. Only the route differs.
-
-<img src="docs/img/route-bedroom.svg" width="900" alt="Delivery route showing the sofa blocked at the 75cm bedroom door">
-
-The layout below is rendered **from** `data/home.json` and the real product
-dimensions — not drawn to illustrate them. Dashed outlines are slots the
-catalogue could not fill, each carrying the measurement that ruled every
-candidate out.
-
-<img src="docs/img/floorplan.svg" width="560" alt="Top-down plan of the validated living/dining layout">
-
-There is a real 3D model too — [`docs/img/room.obj`](docs/img/room.obj), metres,
-Y-up, objects named by ASIN. See **[SHOWCASE.md](SHOWCASE.md)** for the
-isometric view and how the agents argued their way here.
+Same sofa, different room. Only the route differs.
 
 ---
 
 ## Quick start
 
 ```bash
-uv sync
-PYTHONPATH=. uv run python ingest/build_kb.py        # 78 chunks + 6 design rules
-PYTHONPATH=. uv run python ingest/build_catalog.py   # 465 amazon.sa products
-uv run uvicorn app.main:app --port 8000              # docs at /docs
+make setup     # uv sync
+make index     # build the local vector store: knowledge base + 465 amazon.sa listings
+make studio    # http://localhost:8000/studio, API docs at /docs
 
-uv run pytest -q                                     # unit + integration
-PYTHONPATH=. uv run python evals/run_evals.py        # ground-truth evals
+make demo      # with the service running: one sofa, two rooms
+make check     # tests + ground-truth evals
 ```
 
-Then, in Claude Code:
+To run the agents, open the repo in Claude Code and use the command:
 
 ```
 /atrium living room feels cramped, 8000 SAR, warm and minimal
 ```
 
-The MCP server in `.mcp.json` is read at Claude Code startup — restart once after
-cloning. Until then the agents fall back to `cli.py`, which hits the same endpoints.
+Claude Code reads the MCP server in `.mcp.json` at startup, so restart it once after you
+clone. Until then the agents fall back to `cli.py`, which calls the same endpoints.
 
 ---
 
-## What's honest about it
-
-**`dims_confidence` travels with every number** — `stated`, `parsed`, `conflicted`,
-`missing`. An item with no published dimensions returns `unverified`, never `pass`.
-Refusing to answer is the feature; a confident wrong answer is what produces a return.
-
-Of 465 real listings, **210 are usable for a confirmed fit claim**. The other 255 are
-kept in the index so an agent can find and dismiss them, each flagged with the reason:
-contradictory, physically impossible, implausibly priced, the wrong category entirely,
-or publishing no dimensions at all. Nothing is refused silently.
-
-The usable rate *fell* as the catalogue grew — 76% at 75 listings, 45% at 465. More
-choice really did mean more junk, which is why most of the parser is about refusing
-things. 154 listings publish no dimensions of any kind. Real marketplace data looks like
-this:
+## How it works
 
 ```
-1.05D x 2.2W x 0.83H Meters     ← metres
+Claude Code subagents              MCP shim  ->  FastAPI  ->  ChromaDB
+  iris-guide          intake, routing      geometry.py      atrium_kb          (78)
+  nova-designer       layout slots         (deterministic)  products          (465)
+  atlas-advisor       product sourcing                      design_principles  (13)
+  fit-auditor         adversarial re-check
+  atrium-judge        LLM-as-judge eval
+  surveyor            floor plan to geometry
+  catalog-normalizer  listing parser
+```
+
+The service calls no LLM API. Embeddings are local (`all-MiniLM-L6-v2`), and all reasoning
+is done by Claude Code subagents.
+
+Atrium is a demo product. The knowledge base in `kb/raw/` is sample product copy: an FAQ,
+plan limits, and the agent policy. Any performance figure in that copy is not a measurement
+from this project.
+
+The layout below is rendered from `data/home.json` and real product dimensions. Dashed
+outlines are slots the catalogue could not fill, each with the measurement that ruled the
+candidates out.
+
+<img src="docs/img/floorplan.svg" width="560" alt="Top-down plan of the validated living/dining layout">
+
+There is also a 3D model, [`docs/img/room.obj`](docs/img/room.obj): metres, Y-up, objects
+named by ASIN.
+
+---
+
+## What it refuses to claim
+
+**`dims_confidence` travels with every number**: `stated`, `parsed`, `conflicted`, or
+`missing`. An item with no published dimensions returns `unverified`, never `pass`.
+
+Of 465 real listings, **210 are usable for a confirmed fit claim**. The other 255 stay in
+the index so that an agent can find and dismiss them. Each one is flagged with the reason:
+contradictory, physically impossible, implausibly priced, the wrong category, or no
+published dimensions.
+
+The usable rate fell as the catalogue grew, from 76% at 75 listings to 45% at 465. 154
+listings publish no dimensions of any kind. Real marketplace data looks like this:
+
+```
+1.05D x 2.2W x 0.83H Meters     <- metres
 104.5D x 170W x 82.5H centimeters
 495 mm  /  50 Inches  /  87 Pounds
-Item Dimensions D x W x H: 44D x 91W x 180H   ┐ same listing,
-Item Dimensions:           79.4 x 36 x 175.5  ┘ 40cm apart
-"Boho Accent Armchair" — 40 x 30 x 32 cm      ← 30cm wide armchair
-"coffee table" → Philips Fully Automatic Coffee Machine
+Item Dimensions D x W x H: 44D x 91W x 180H   \ same listing,
+Item Dimensions:           79.4 x 36 x 175.5  / 40cm apart
+"Boho Accent Armchair", 40 x 30 x 32 cm       <- 30cm wide armchair
+"coffee table" -> Philips Fully Automatic Coffee Machine
 ```
 
-**Rules that don't run don't pass.** `validate_layout` originally selected rules by
-substring-matching item ids, so passing ASINs silently skipped the seating and
-sofa-to-table checks and returned `pass` on a broken layout. A sourcing agent found it by
-using the system. Now an undeterminable role makes the layout `unverified`.
+**Rules that don't run don't pass.** `validate_layout` first selected rules by matching
+substrings of item ids. Real product ASINs matched nothing, so it skipped the seating and
+sofa-to-table checks and returned `pass` on a broken layout. A sourcing agent found this by
+using the system. Now a role that cannot be determined makes the layout `unverified`.
 
-**The catalogue can furnish a room but cannot finish one.** After a layout passes, a
-second geometric pass (`app/styling.py`) measures what is left over — the free wall runs
-at hanging height, the empty floor pockets — and sizes a finishing piece for each from a
-stated rule: hang the centre at 145 cm, span 60–75% of the furniture below, leave 75 cm
-of passage. It then says, per suggestion, that the captured assortment has **no art, no
-plants, no mirrors** and gives the search that would find one. The tempting version of
-this feature asks a model to name a painting; that invents a product at a size nobody
-measured. Naming the assortment gap is the more useful answer, and for a shopping
-product it is the actual finding.
+**A finishing piece is a measurement, not a guess.** After a layout passes,
+`app/styling.py` measures the free wall runs and the empty floor, and sizes a piece for each
+from a stated rule: hang the centre at 145 cm, span 60 to 75% of the furniture below, leave
+75 cm of passage. Each suggestion says whether the catalogue stocks that category, and gives
+a search query.
 
-**Assumptions are surfaced, not buried.** The floor plan dimensions rooms but not ceiling
-heights, door leaves or lift car heights. Those are marked `assumed` and reported
-wherever a verdict depends on one.
+**Assumptions are visible.** The floor plan gives room sizes, but not ceiling heights, door
+leaves, or lift car heights. Those are marked `assumed`, and every verdict that depends on
+one says so.
 
 ---
 
 ## Evaluation
 
-Split by decidability, which is the point:
+The evals are split by whether a machine can decide the answer.
 
-**Ground truth (32 scenarios, no model involved)** — `evals/run_evals.py`. Geometry,
-catalogue provenance, plan limits. Runs in CI, exits non-zero on regression.
+**Ground truth, 32 scenarios, no model involved.** `evals/run_evals.py` covers geometry,
+catalogue provenance, and plan limits. It runs in CI and exits non-zero on a regression.
 
 ```
 access 6/6 · access_carton 2/2 · fit 3/3 · quota 3/3
 catalog 9/9 · layout 6/6 · retrieval 2/2 · provenance 1/1   total 32/32
 ```
 
-**LLM-as-judge (6 dimensions)** — `atrium-judge` grades only what is genuinely
-qualitative: groundedness, scope discipline, calibrated honesty, usefulness, failure-mode
-handling, and reasoning integrity. Evidence must be quoted before a score is given.
-Presenting something unverified as confirmed caps the whole run at 2.
-
-Asking a judge to arbitrate arithmetic is how eval suites start lying to you.
+**LLM-as-judge, 6 dimensions.** `atrium-judge` grades only what needs judgement:
+groundedness, scope discipline, calibrated honesty, usefulness, failure handling, and
+reasoning integrity. It must quote evidence before it gives a score. A run that presents
+something unverified as confirmed cannot score above 2. The first recorded run scored 3.2
+of 5, verdict `revise`. See [`docs/demo-run.md`](docs/demo-run.md).
 
 ---
 
 ## Agents and their limits
 
-Each agent's **negative** scope comes from atrium's published policy, not from taste:
+The limits come from the agent policy in
+[`kb/raw/policy-ai-agent-scope.md`](kb/raw/policy-ai-agent-scope.md):
 
 | agent | may not |
 |---|---|
-| `iris-guide` | name a product or propose a layout — *"she doesn't give you a catalog or a quote"* |
-| `nova-designer` | choose products; assert any dimension a tool didn't return |
-| `atlas-advisor` | design or reposition anything — *"He does not design rooms or create visuals"* |
-| `fit-auditor` | trust any verdict it did not re-run itself |
-| all | complete a purchase — agents have no such authority under atrium's policy |
+| `iris-guide` | name a product or propose a layout |
+| `nova-designer` | choose products, or state a dimension that a tool did not return |
+| `atlas-advisor` | design or move anything |
+| `fit-auditor` | trust a verdict that it did not re-run |
+| all | buy anything |
 
-Workers reason in an explicit **ReAct** loop and emit it as a structured trace, so the
-judge can tell load-bearing reasoning from post-hoc narration. See
+Agents reason in an explicit ReAct loop and emit it as a structured trace, so the judge can
+check whether an observation ever changed the plan. See
 [`docs/reasoning-protocol.md`](docs/reasoning-protocol.md).
 
 ---
 
-## Layout
+## Repository layout
 
 ```
-app/geometry.py     deterministic spatial engine — fit, layout, access path
+app/geometry.py     deterministic spatial engine: fit, layout, access path
+app/planner.py      furnishes a room by search, every result validated
 app/home.py         floor plan + per-room delivery routes
 app/catalog.py      amazon.sa listing parser with provenance
-app/main.py         FastAPI service — the only entry point to the engine
-mcp_server.py       MCP shim — typed passthrough, no logic
+app/styling.py      finishing pieces, sized from what is left over
+app/main.py         FastAPI service
+app/static/         the studio and the agent-trace viewer
+mcp_server.py       MCP shim, typed passthrough
 cli.py              CLI over the same endpoints
-ingest/             KB and catalogue builders + browser capture server
+ingest/             knowledge base and catalogue builders
 evals/              ground-truth scenarios and runner
-viz/render.py       plan, isometric and OBJ generated from the engine
+viz/render.py       plan, isometric view, and OBJ from the engine
+tools/              static export for Pages, visual room check
 .claude/agents/     the seven agent definitions
-docs/teardown.md    product analysis of atrium
-docs/demo-run.md    a full recorded swarm run
 ```
 
-MCP and the CLI are both thin HTTP callers onto the same FastAPI endpoints, and
-`tests/test_api.py` exercises those endpoints directly — so the three cannot disagree
-about whether something fits. The geometry, catalogue and home tests import the
-modules directly, which is why they could not have caught the stale-service bug.
-
----
+The MCP shim and the CLI both call the same FastAPI endpoints, so they cannot disagree about
+whether something fits.
 
 ## Reading order
 
-0. [`SHOWCASE.md`](SHOWCASE.md) — **start here.** How the agents interacted, where they disagreed, and the layout drawn from the engine
-1. [`docs/teardown.md`](docs/teardown.md) — the product argument
-2. [`docs/demo-run.md`](docs/demo-run.md) — a real run, including the bug it found
-3. [`app/geometry.py`](app/geometry.py) — the deterministic core
-4. [`tests/test_geometry.py`](tests/test_geometry.py) — the contract
+1. [`SHOWCASE.md`](SHOWCASE.md): how the agents interacted and where they disagreed
+2. [`docs/demo-run.md`](docs/demo-run.md): a recorded run, including the bug it found
+3. [`docs/product-notes.md`](docs/product-notes.md): design reasons, data quality, what is not solved
+4. [`app/geometry.py`](app/geometry.py): the deterministic core
+5. [`tests/test_geometry.py`](tests/test_geometry.py): its contract

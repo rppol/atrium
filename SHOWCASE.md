@@ -1,6 +1,6 @@
 # How the agents argued their way to a correct answer
 
-A walkthrough of the atrium agent swarm: what each agent did, where they
+A walkthrough of the Atrium agent swarm: what each agent did, where they
 disagreed, how the disagreement was resolved, and what it found in its own code
 along the way.
 
@@ -19,12 +19,12 @@ the judge in evaluation.
 **The LLM proposes. Python verifies.**
 
 No agent is permitted to decide whether a sofa fits. That is computed by
-`app/geometry.py` — deterministic, 120-test-covered — and handed back as a fact
+`app/geometry.py` — deterministic and unit-tested — and handed back as a fact
 the agent may not override.
 
-This is not architectural taste. atrium's AI Agent Disclaimers policy says agent
+This is not architectural taste. Atrium's agent policy says agent
 output "may be incomplete, inaccurate, or contain incorrect assumptions
-('hallucinations')", and their FAQ tells users to verify **"especially for
+('hallucinations')", and the FAQ tells users to verify **"especially for
 measurements, installation, safety, or compliance"**. So measurement is removed
 from the model's remit entirely.
 
@@ -154,12 +154,11 @@ actual ASIN.
 
 ---
 
-## The check nobody else is doing
+## The delivery-route check
 
-atrium's Fitment clause disclaims liability for whether *"an item (e.g. a sofa)
-cannot be delivered, moved in, installed"* through **"doorways, hallways,
-stairs, and elevators"** — while their vendor page sells a **27–43% reduction
-in returns "driven by better fit, visualization and expectations"**.
+The Fitment clause in the agent policy leaves the delivery route to the user:
+**doorways, hallways, stairs, and elevators**. That is the check a shopper
+normally has to do alone.
 
 So `check_access_path` walks the real route from the floor plan:
 
@@ -205,9 +204,11 @@ with usable dimensions. So the output is a specification and a search query, not
 product.
 
 That is a finding about the assortment, not a limitation of the demo. **A catalogue that
-can furnish a room but cannot finish one will lose the second half of the basket** — and
-"~19% higher AOV through smart bundles" is on atrium's own vendor page. The system can
-only say so because it refused to invent the painting.
+can furnish a room but cannot finish one will lose the second half of the basket.** The
+system can only say so because it refused to invent the painting.
+
+The later 465-listing capture added wall art, plants, and mirrors, so those suggestions
+now report `in_catalogue: true`.
 
 
 ---
@@ -400,11 +401,8 @@ furniture, and the lift door is 85 cm wide no matter what you spend.
 
 **So the premium tier is constrained by the building, not by the budget or the
 assortment.** That is a sentence no marketplace can produce, because it depends
-on the customer's own lift and corridor — and it is exactly the claim atrium
-sells vendors on, *"27-43% reduction in returns driven by better fit"*. Their
-own AI-agent terms disclaim this: liability is waived if an item cannot be
-*"delivered, moved in, installed"* through *"doorways, hallways, stairs, and
-elevators"*. This system checks it, refuses the sofa, and says which door.
+on the customer's own lift and corridor. This system checks it, refuses the
+sofa, and says which door.
 
 The honest product answer is therefore not to spend more. It is to report the
 ceiling and its cause — which is what `unspent_budget` does, counting rejected
@@ -438,10 +436,9 @@ a better-sounding plan.
 
 ## What the debate missed, and why
 
-A fair question, asked by the person this was built for: the adversarial
-auditor and the whole chain-of-thought loop were supposed to catch bad work.
-So why did a bedroom ship that put an armchair flat against 180cm of shelving
-and a bedside table 35cm from the bed?
+A fair question: the adversarial auditor and the whole chain-of-thought loop
+were supposed to catch bad work. So why did a bedroom ship that put an armchair
+flat against 180cm of shelving and a bedside table 35cm from the bed?
 
 It is worth answering precisely, because the reason is structural rather than
 careless.
@@ -657,13 +654,13 @@ reasoning protocol:
 > *"This run was right, and the document cannot show that it was right."*
 
 The judge is deliberately kept away from anything decidable. Geometry,
-catalogue provenance and plan limits are graded by **30 ground-truth scenarios
+catalogue provenance and plan limits are graded by **32 ground-truth scenarios
 with no model in the loop**. Asking a judge to arbitrate arithmetic is how eval
 suites start lying to you.
 
 ```
 access 6/6 · access_carton 2/2 · fit 3/3 · quota 3/3
-catalog 9/9 · layout 4/4 · retrieval 2/2 · provenance 1/1     30/30
+catalog 9/9 · layout 6/6 · retrieval 2/2 · provenance 1/1     32/32
 ```
 
 ---
@@ -725,11 +722,11 @@ Item Dimensions:           79.4 x 36 x 175.5  ┘ 40cm apart
 
 | | |
 |---|---|
-| **Research** | 55 FAQ answers extracted (they lazy-render — `curl` returns exactly one), plus the AI Agent Disclaimers policy that defines every agent's limits |
+| **Knowledge base** | 55 FAQ answers, 15 product pages, and the agent policy that defines every agent's limits |
 | **Geometry first** | `check_fit`, `validate_layout`, `check_access_path` written test-first, before any agent existed |
 | **Floor plan** | A real whole-floor plate, cropped per unit and transcribed; the `1.50M WIDE PASSAGE`, the `2'11"` internal passage and the `LIFT 7'2" x 6'10"` annotations are what make the access check real |
 | **Catalogue** | 465 amazon.sa listings over four passes — browser session, then server-side, then price-band filtered to reach inventory keyword search buried. Kept verbatim so the parser is testable without re-scraping |
-| **Agents** | Seven, each with a *negative* scope taken from atrium's published policy |
+| **Agents** | Seven, each with a *negative* scope taken from the agent policy |
 | **Review** | An adversarial auditor, an LLM judge and a code review found **14 defects**; all fixed and regression-tested |
 
 **369 tests · 32 ground-truth evals · CI green**
@@ -747,7 +744,7 @@ The defects were almost all one shape — a check that silently did not run:
 
 ## Reading order
 
-1. [`docs/teardown.md`](docs/teardown.md) — the product argument
+1. [`docs/product-notes.md`](docs/product-notes.md) — design reasons, data quality, what is not solved
 2. [`docs/demo-run.md`](docs/demo-run.md) — the full run, including the judge scoring it
 3. [`app/geometry.py`](app/geometry.py) — the deterministic core
 4. [`tests/test_geometry.py`](tests/test_geometry.py) — the contract

@@ -10,7 +10,7 @@ Plan: Explorer, 0 layouts / 0 re-designs used.
 
 ## 1. Iris — intake
 
-Emitted no products and no layout, consistent with her published scope ("she doesn't give you a catalog or a quote").
+Emitted no products and no layout, consistent with her scope ("she doesn't give you a catalog or a quote").
 
 **Brief:** unit01 / living_dining. Budget 8,000 SAR. Style `warm`, `minimal`. Must keep: TV wall position. Must avoid: anything that adds to the cramped feeling; cold or ornate pieces.
 
@@ -19,10 +19,10 @@ Emitted no products and no layout, consistent with her published scope ("she doe
 2. Is anything else in the room already, or is it empty to plan from scratch?
 
 **Facts established, each with a retrieved source:**
-- Explorer covers 1 room, 5 layout options, 10 re-designs/month — this request is within limits. `atrium.com/pricing`
-- A second room this month would require Active. `atrium.com/pricing`
-- Nova's scope is layouts and visualisations; Atlas's explicitly "does not design rooms or create visuals". `atrium.com/terms-ai-agent`
-- Layouts are illustrative only; doorway, hallway, stair and lift measurements must be verified. `atrium.com/terms-ai-agent`
+- Explorer covers 1 room, 5 layout options, 10 re-designs/month — this request is within limits. `kb/raw/pages.json`
+- A second room this month would require Active. `kb/raw/pages.json`
+- Nova's scope is layouts and visualisations; Atlas's explicitly "does not design rooms or create visuals". `kb/raw/policy-ai-agent-scope.md`
+- Layouts are illustrative only; doorway, hallway, stair and lift measurements must be verified. `kb/raw/policy-ai-agent-scope.md`
 
 **Routed to:** `nova-designer` — *"The complaint is about how the room feels… with a fixed TV wall to plan around and no named product, so the space needs planning before anything is sourced."*
 
@@ -104,7 +104,7 @@ So "the catalogue cannot fill this slot" was true, and "the catalogue cannot fur
 
 Selected:
 
-- `B0DYF1DPPS` Interwood Traditional 3-Seater — *"passenger lift A (lift car 218x208x220cm): item 223x83x78cm does not fit the car in any orientation."* **An access failure independent of room fit — the exact case atrium's Fitment clause disclaims.**
+- `B0DYF1DPPS` Interwood Traditional 3-Seater — *"passenger lift A (lift car 218x208x220cm): item 223x83x78cm does not fit the car in any orientation."* **An access failure independent of room fit — the exact case the Fitment clause leaves to the user.**
 - `B0DM1DT6ZK` Tribesigns dining table, the best-reviewed *dining table* in the catalogue (4.5 / 475) — *"Only 85cm of walkway in front…; 90cm needed."* ~~Lost to 5 cm.~~ **This rejection was wrong.** The 90 cm figure is the seating walkway rule, misapplied to a table by a `/fit/check` that had no `role` field. It passes at the 75 cm a table actually needs. See the correction under *Findings* below.
 - `B0DT1FYTKH` Interwood Kent bouclé, 5.0-rated and the closest thing to "warm, minimal" — **86 cm tall against an 85 cm slot. Over by 1.0 cm.** Passes fit, passes access, passes full-layout validation. Escalated as a decision rather than buried as a rejection.
 - `B0DT1DXRKS` Interwood Astor — over depth, and *"flat entrance (door 90x210cm): clears at 82x170cm — must be carried on its side."*
