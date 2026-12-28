@@ -729,7 +729,7 @@ Item Dimensions:           79.4 x 36 x 175.5  ┘ 40cm apart
 | **Agents** | Seven, each with a *negative* scope taken from the agent policy |
 | **Review** | An adversarial auditor, an LLM judge and a code review found **14 defects**; all fixed and regression-tested |
 
-**369 tests · 32 ground-truth evals · CI green**
+**419 tests · 32 ground-truth evals · CI green**
 
 The defects were almost all one shape — a check that silently did not run:
 
@@ -752,5 +752,5 @@ The defects were almost all one shape — a check that silently did not run:
 ```bash
 uv sync && make index && make serve   # then, in another shell:
 make demo
-make check                            # 369 tests + 32 evals
+make check                            # 419 tests + 32 evals
 ```

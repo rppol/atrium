@@ -62,7 +62,7 @@ clone. Until then the agents fall back to `cli.py`, which calls the same endpoin
 Claude Code subagents              MCP shim  ->  FastAPI  ->  ChromaDB
   iris-guide          intake, routing      geometry.py      atrium_kb          (78)
   nova-designer       layout slots         (deterministic)  products          (465)
-  atlas-advisor       product sourcing                      design_principles  (13)
+  atlas-advisor       product sourcing                      design_principles  (14)
   fit-auditor         adversarial re-check
   atrium-judge        LLM-as-judge eval
   surveyor            floor plan to geometry
