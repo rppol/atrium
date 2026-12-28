@@ -1,4 +1,4 @@
-/* atrium studio — data, reasoning and UI.
+/* Atrium studio — data, reasoning and UI.
  *
  * The browser draws and drags. It never decides. Every arrangement — after a
  * plan, a swap, or a drag — is judged by app/geometry.py: live over HTTP when
@@ -285,8 +285,8 @@ function humanise(text) {
 // ---------------------------------------------------------------- the agent log
 /* Who decided what, in the words of the agent that owns the decision.
  *
- * atrium ships three agents — Iris, Nova, Atlas — and this project adds an
- * adversarial fourth with the authority to reject. The plan JSON already
+ * Three agents propose — Iris, Nova, Atlas — and an adversarial fourth has
+ * the authority to reject. The plan JSON already
  * records everything the four of them concluded. Nothing here re-derives any
  * of it: this section is attribution and phrasing, and nothing else.
  *
@@ -300,34 +300,16 @@ function humanise(text) {
  */
 
 const AGENTS = {
-  iris: { name: 'Iris', role: 'AI Guide', avatar: 'iris_card_avatar.png', mono: 'Z' },
-  nova: { name: 'Nova', role: 'AI Design Agent', avatar: 'nova_card_avatar.png', mono: 'N' },
-  atlas: { name: 'Atlas', role: 'AI Sales Advisor', avatar: 'atlas_card_avatar.png', mono: 'A' },
-  // Not an atrium persona, so atrium publishes no card for it. The monogram is
-  // its face rather than a hotlink that would 404 on every single load.
-  auditor: { name: 'fit-auditor', role: 'adversarial review, authority to reject',
-             avatar: null, mono: '!' },
+  iris: { name: 'Iris', role: 'AI Guide', mono: 'I' },
+  nova: { name: 'Nova', role: 'AI Design Agent', mono: 'N' },
+  atlas: { name: 'Atlas', role: 'AI Sales Advisor', mono: 'A' },
+  auditor: { name: 'fit-auditor', role: 'adversarial review, authority to reject', mono: '!' },
 };
-
-/* A letter on a disc, as a data: URI. Quote characters are percent-encoded
- * because this string is interpolated into an inline `onerror` attribute, and
- * spaces because a bare space in a URI is not portable. */
-const monogram = (ch) => 'data:image/svg+xml,'
-  + '%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2064%2064%27%3E'
-  + '%3Crect%20width=%2764%27%20height=%2764%27%20rx=%2732%27%20fill=%27%23334155%27/%3E'
-  + '%3Ctext%20x=%2732%27%20y=%2742%27%20text-anchor=%27middle%27%20font-size=%2728%27'
-  + '%20font-family=%27sans-serif%27%20fill=%27%23e2e8f0%27%3E' + ch + '%3C/text%3E%3C/svg%3E';
 
 function agentHead(key) {
   const a = AGENTS[key];
-  const fallback = monogram(a.mono);
-  // Hotlinked from a CDN this build does not control, below the fold, and not
-  // worth a millisecond of first paint. If it 404s the monogram takes over —
-  // `onerror = null` first, so a failing fallback cannot loop.
   return `<div class="agent-head">
-      <img src="${a.avatar ? `https://cdn.atrium.com/agents/${a.avatar}` : fallback}"
-           alt="" width="36" height="36" loading="lazy"
-           onerror="this.onerror=null;this.src='${fallback}'">
+      <span class="persona-av" data-mono="${a.mono}" aria-hidden="true"></span>
       <span class="agent-name">${esc(a.name)}</span>
       <span class="agent-role">${esc(a.role)}</span>
     </div>`;
@@ -439,8 +421,8 @@ function effortOf(placed) {
   };
 }
 
-/* Iris frames the brief and routes it. She never picks a product: atrium's own
- * page says she "doesn't give you a catalog or a quote; she gives you a map".
+/* Iris frames the brief and routes it. She never picks a product: by
+ * policy she "doesn't give you a catalog or a quote; she gives you a map".
  * So this turn is only what was asked for and where it was sent — but WHICH of
  * those facts leads depends on the brief. A brief that came back short is the
  * thing to say first; a flat sharing one budget across four rooms is a

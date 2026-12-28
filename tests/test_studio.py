@@ -260,20 +260,15 @@ def test_candidates_endpoint_includes_unusable_items_flagged(client):
 def test_studio_page_is_served(client):
     r = client.get("/studio")
     assert r.status_code == 200
-    assert "atrium studio" in r.text
+    assert "Atrium studio" in r.text
 
 
 def test_three_js_is_vendored_locally_not_from_a_cdn(client):
     """The page must work with no network. A CDN import would break that and
     would not be caught by any other test.
 
-    This used to read `"cdn" not in html.lower()`, which stopped being the
-    right question once the header started hotlinking the three atrium agent
-    avatars from cdn.atrium.com. Those are decoration: `alt=""`, lazy, low
-    priority, and backed by a CSS monogram, so losing them costs the page
-    nothing. Code is the thing that may not come from someone else's host, so
-    that is what is asserted — plus an allow-list, so the next off-host URL
-    still has to be argued for rather than merely spelled without a `cdn.`
+    The off-host check covers images too: the agents are drawn as CSS
+    monograms, so the page has no reason to ask another host for anything.
     """
     import re
 
@@ -290,10 +285,7 @@ def test_three_js_is_vendored_locally_not_from_a_cdn(client):
 
     assert "unpkg" not in html
     remote = set(re.findall(r'(?:src|href)="(https?://[^"]+)"', html))
-    assert remote == {
-        f"https://cdn.atrium.com/agents/{who}_card_avatar.png"
-        for who in ("iris", "atlas", "nova")
-    }, f"unexpected off-host reference: {remote}"
+    assert not remote, f"unexpected off-host reference: {remote}"
 
     assert client.get("/static/vendor/three.module.js").status_code == 200
 
@@ -675,32 +667,38 @@ def _function_source(js: str, name: str) -> str:
 
 
 def test_the_log_attributes_every_turn_to_the_agent_that_owns_the_decision():
-    """Four turns, four agents, and the three atrium personas wear the avatars
-    atrium publishes for them. An unattributed wall of reasoning is just the
-    same data dump with a nicer font."""
+    """Four turns, four agents, each with a name, a role and a monogram. An
+    unattributed wall of reasoning is just the same data dump with a nicer
+    font."""
+    import re
+
     js = _studio_js()
-    for key, avatar, role in (
-        ("iris", "iris_card_avatar.png", "AI Guide"),
-        ("nova", "nova_card_avatar.png", "AI Design Agent"),
-        ("atlas", "atlas_card_avatar.png", "AI Sales Advisor"),
+    agents = re.search(r"const AGENTS = \{(.*?)\n\};", js, re.S).group(1)
+    for key, name, role, mono in (
+        ("iris", "Iris", "AI Guide", "I"),
+        ("nova", "Nova", "AI Design Agent", "N"),
+        ("atlas", "Atlas", "AI Sales Advisor", "A"),
+        ("auditor", "fit-auditor", "adversarial review, authority to reject", "!"),
     ):
-        assert f"'{avatar}'" in js or f'"{avatar}"' in js, f"{key} has no avatar"
-        assert role in js, f"{key}'s role is not stated"
-    assert "https://cdn.atrium.com/agents/" in js
-    # fit-auditor is this project's addition, not an atrium persona, so there is
-    # no card avatar to hotlink and it must not pretend there is one.
-    assert "fit-auditor" in js
-    assert "fit_auditor_card_avatar" not in js and "auditor_card_avatar" not in js
+        entry = re.search(rf"^\s*{key}: \{{(.*?)\}}", agents, re.S | re.M)
+        assert entry, f"{key} is not an agent the log can attribute a turn to"
+        for field in (f"name: '{name}'", f"role: '{role}'", f"mono: '{mono}'"):
+            assert field in entry.group(1), f"{key} is missing {field}"
 
 
-def test_a_cdn_outage_shows_a_monogram_rather_than_a_broken_avatar():
-    """The avatars are hotlinked off a CDN this build does not control."""
-    js = _studio_js()
-    assert 'loading="lazy"' in js, "avatars must not compete with first paint"
-    assert "onerror=" in js, "a 404 would otherwise render as a broken image"
-    # The replacement is a data: URI, so the fallback cannot fail the same way.
-    assert "this.onerror=null" in js, "a failing fallback would loop"
-    assert "data:image/svg+xml" in js
+def test_the_studio_requests_no_image_from_another_host():
+    """The agents' faces are CSS monograms. A remote portrait would leak every
+    visitor to a third party and leave a hole when that host is down."""
+    import re
+    from pathlib import Path
+
+    head = _function_source(_studio_js(), "agentHead")
+    assert "data-mono" in head and "<img" not in head
+
+    for path in Path("app/static").glob("*.*"):
+        text = path.read_text(encoding="utf-8")
+        remote = re.findall(r"""(?:\bsrc=|url\(|import\s*\(?)\s*["'`]?https?://[^"'`)\s]+""", text)
+        assert not remote, f"{path.name} asks another host for {remote}"
 
 
 def test_the_log_uses_the_class_names_the_stylesheet_defines():
@@ -720,7 +718,7 @@ def test_the_log_uses_the_class_names_the_stylesheet_defines():
 
 
 def test_iris_never_names_a_product():
-    """atrium's own copy: she "doesn't give you a catalog or a quote; she gives
+    """Policy: she "doesn't give you a catalog or a quote; she gives
     you a map". An orientation agent that starts recommending sofas is the
     scope violation the whole persona split exists to prevent."""
     src = _function_source(_studio_js(), "irisTurn")

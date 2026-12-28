@@ -1,4 +1,4 @@
-/* atrium studio — the shared text primitives.
+/* Atrium studio — the shared text primitives.
  *
  * Four escaping-and-formatting helpers and the colour swatch, pulled out of
  * studio.js so that brief.js can use the same ones rather than its own copies.

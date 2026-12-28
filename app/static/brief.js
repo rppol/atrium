@@ -1,4 +1,4 @@
-/* atrium studio — the per-item brief, loaded on demand.
+/* Atrium studio — the per-item brief, loaded on demand.
  *
  * Everything the plan knows about one item, including the parts it does not
  * know, plus the two derived rows that need files the page has not fetched:

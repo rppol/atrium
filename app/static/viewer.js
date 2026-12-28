@@ -22,10 +22,8 @@ const meshes = new Map();
 export function init(element) {
   host = element;
   scene = new THREE.Scene();
-  // Matches --scene in studio.css. The studio used to be a dark instrument
-  // panel and the viewport was darker still; against atrium's white identity
-  // that same rectangle read as a broken embed rather than a room. A pale
-  // ground also lights the furniture the way a showroom photograph would.
+  // Matches --scene in studio.css. A pale ground lights the furniture
+  // the way a showroom photograph would.
   scene.background = new THREE.Color(0xeef0fb);
   scene.fog = new THREE.Fog(0xeef0fb, 26, 70);
 
@@ -277,9 +275,7 @@ function roomLabel(text, W, D) {
   const c = document.createElement('canvas');
   c.width = 512; c.height = 96;
   const g = c.getContext('2d');
-  // #12164c: atrium's navy, the same ink the panel uses. This was near-white
-  // for the near-black scene it used to sit on; against the pale ground the
-  // three whole-flat captions faded to almost nothing.
+  // #12164c is --ink in studio.css; it has to stay dark against the pale ground.
   g.fillStyle = '#12164c';
   g.font = '600 46px ui-sans-serif, system-ui, sans-serif';
   g.textAlign = 'center'; g.textBaseline = 'middle';

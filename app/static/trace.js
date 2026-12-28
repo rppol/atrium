@@ -1,4 +1,4 @@
-/* atrium agent trace — a viewer for the `atrium.agent-trace/v1` shape.
+/* Atrium agent trace — a viewer for the `atrium.agent-trace/v1` shape.
  *
  * The rule this file is written under: it knows the *schema* and nothing about
  * any particular run. No span id, no agent name, no tool name, no number from

@@ -1,10 +1,7 @@
-/* atrium studio — a working instrument, not a landing page.
-   Light, on atrium's palette, because www.atrium.com is. Was --bg: #0e1116.
-   Two things the tokens alone could not carry across the flip: the verdict
-   colours were re-picked, because #3fb950 / #d29922 / #f85149 measure 2.5, 2.5
-   and 3.3:1 on white (ratios are on the tokens); and the viewport overlays are
-   opaque chips rather than tints, so they hold their contrast over whatever
-   the 3D scene happens to be drawing behind them.
+/* Atrium studio — a working instrument, not a landing page.
+   The verdict colours are picked for contrast on white (ratios are on the
+   tokens), and the viewport overlays are opaque chips rather than tints, so
+   they hold their contrast over whatever the 3D scene draws behind them.
    Every byte here ships uncompressed and is counted in first paint. */
 
 :root {
@@ -12,12 +9,12 @@
   --panel: #ffffff;
   --panel-2: #f1f2fd;    /* --lavender, mostly whitened: inset rows, hover */
   --line: #d9dbf7;
-  --ink: #12164c;        /* their dominant navy, 16.9:1 on white */
+  --ink: #12164c;        /* navy, 16.9:1 on white */
   --muted: #5a5f8c;      /* same navy desaturated, 6.1:1 */
   --good: #0e7038;       /* 6.2:1 on white, 5.0:1 on its own 15% tint */
   --warn: #8a5a00;       /* 5.9:1 on white, 4.8:1 on its own 15% tint */
   --bad: #c1121f;        /* 6.2:1 on white, 4.8:1 on its own 15% tint */
-  --accent: #484ef4;     /* their indigo, 5.7:1 on white and white on it */
+  --accent: #484ef4;     /* indigo, 5.7:1 on white and white on it */
   --lavender: #b5b8fe;
   --navy-deep: #08092c;  /* scrims, monogram ground */
   --scene: #eef0fb;      /* == scene.background in viewer.js; keep the two equal */
@@ -50,26 +47,12 @@ header {
 .brand strong { font-size: 15px; letter-spacing: -0.01em; }
 .brand .sub { display: block; color: var(--muted); font-size: 12px; }
 
-/* This prototype borrows atrium's palette, their agents' names and their avatar
-   files. A visitor has to be able to tell at a glance that atrium had no hand
-   in it, so this is ruled and tinted to read as a notice, not a tagline. */
-.disclaimer {
-  display: block; margin-top: 5px; padding: 4px 8px; border-radius: 4px;
-  background: var(--panel-2); color: var(--muted); font-size: 11px; line-height: 1.5;
-}
-.disclaimer b { color: var(--ink); }
-
 .personas { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 .persona { display: flex; align-items: center; gap: 8px; }
 .persona-id { display: flex; flex-direction: column; line-height: 1.25; }
 .persona-id b { font-size: 12px; }
 .persona-id i { font-size: 10.5px; font-style: normal; color: var(--muted); }
 
-/* The monogram is the element and the photo is a layer over it. cdn.atrium.com
-   is somebody else's host, so "the image never arrived" is a normal state —
-   and a portrait that fails to load, carrying an empty alt because its name is
-   already in the text beside it, draws nothing at all: no icon, no alt string.
-   The initial underneath is simply what you then see. No script to go wrong. */
 .persona-av {
   position: relative; flex: none; width: 28px; height: 28px;
   display: grid; place-items: center; border-radius: 50%;
@@ -78,14 +61,6 @@ header {
   box-shadow: 0 0 0 1px var(--lavender);
 }
 .persona-av::before { content: attr(data-mono); }
-.persona-av img { position: absolute; inset: 0; width: 100%; height: 100%;
-                  object-fit: cover; border-radius: 50%;
-                  /* The portraits are cut out on transparency, so the monogram
-                     beneath showed straight through them: Atlas wore a white
-                     "A" across his chest. An opaque ground on the image itself
-                     hides the letter exactly when the image arrives, with no
-                     script and no load handler. */
-                  background: var(--ink); }
 
 .controls { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
 
@@ -120,9 +95,7 @@ main { flex: 1; display: grid; grid-template-columns: 1fr 372px; min-height: 0; 
 /* --scene must equal scene.background in viewer.js exactly. Any other value
    shows as a rectangle of the wrong colour before the canvas mounts and at the
    edges mid-resize, so the two are kept in step by hand — a comment in each
-   file pointing at the other. Both were near-black while the studio was a dark
-   panel; against atrium's white identity that read as a broken embed, so both
-   moved to the same pale lavender. */
+   file pointing at the other. */
 #viewport { position: relative; min-width: 0; background: var(--scene); }
 #canvas-host { position: absolute; inset: 0; }
 #canvas-host canvas { display: block; width: 100% !important; height: 100% !important; }
@@ -442,27 +415,25 @@ p.muted.small { margin: 4px 0 10px; }
    in one scrolling column, which needs the turns to stack without the panel
    becoming a quilt.
    
-   Identity is carried by the avatar — an actual photograph of the agent, ringed
-   in its colour — and not by a coloured edge on each turn. A thick tinted
+   Identity is carried by the monogram, ringed in the agent's colour, and not
+   by a coloured edge on each turn. A thick tinted
    border down one side of every card is the most tired convention in generated
-   UI, and here it was doing nothing the portrait beside it wasn't already
+   UI, and here it was doing nothing the monogram beside it wasn't already
    doing better. What is left is a hairline in the ordinary rule colour, which
    reads as a thread rather than as decoration. --turn names the agent's colour
-   once; the avatar ring reads it. */
+   once; the monogram ring reads it. */
 
 .agent-log { border-top: 1px solid var(--line); padding: 12px 14px; display: grid; gap: 10px; }
 .agent-turn { --turn: var(--lavender); border-left: 1px solid var(--line); padding: 2px 0 2px 11px; }
-.agent-turn.iris   { --turn: var(--lavender); }
-.agent-turn.nova   { --turn: var(--accent); }
-.agent-turn.atlas    { --turn: var(--ink); }
+.agent-turn.iris    { --turn: var(--lavender); }
+.agent-turn.nova    { --turn: var(--accent); }
+.agent-turn.atlas   { --turn: var(--ink); }
 /* The auditor is the one that says no, so it takes the colour the rest of the
    panel already spends on "this did not pass". */
 .agent-turn.auditor { --turn: var(--warn); }
 
 .agent-head { display: flex; align-items: center; gap: 8px; }
-.agent-head img { width: 28px; height: 28px; flex: none; border-radius: 50%;
-                  object-fit: cover; background: var(--panel-2);
-                  box-shadow: 0 0 0 2px var(--turn); }
+.agent-head .persona-av { box-shadow: 0 0 0 2px var(--turn); }
 .agent-name { font-weight: 600; font-size: 12.5px; }
 .agent-role { color: var(--muted); font-size: 11px; text-transform: lowercase; }
 .agent-says { margin: 6px 0 0; font-size: 12px; line-height: 1.6; }

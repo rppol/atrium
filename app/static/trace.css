@@ -1,4 +1,4 @@
-/* atrium agent trace — a LangSmith-shaped viewer for atrium.agent-trace/v1.
+/* Atrium agent trace — a LangSmith-shaped viewer for atrium.agent-trace/v1.
 
    Standalone on purpose. The studio's first paint is a number this project
    reports, and /trace is a separate page: nothing here is loaded by
@@ -51,12 +51,6 @@ header {
 .brand { max-width: 52ch; }
 .brand strong { font-size: 15px; letter-spacing: -0.01em; }
 .brand .sub { display: block; color: var(--muted); font-size: 12px; }
-
-.disclaimer {
-  display: block; margin-top: 5px; padding: 4px 8px; border-radius: 4px;
-  background: var(--panel-2); color: var(--muted); font-size: 11px; line-height: 1.5;
-}
-.disclaimer b { color: var(--ink); }
 
 .headtools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .headtools label { font-size: 12px; color: var(--muted); display: grid; gap: 3px; }
