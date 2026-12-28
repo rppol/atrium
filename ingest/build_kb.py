@@ -3,7 +3,7 @@
 Three collections, kept separate because they answer different questions and
 get filtered differently:
 
-    atrium_kb           what atrium says about itself: FAQs, policies, plans
+    atrium_kb          what Atrium says about itself: FAQs, policies, plans
     design_principles  the spatial rules geometry.py enforces, so Nova can
                        cite *why* a layout works rather than only asserting it
     products           the amazon.sa catalog (loaded separately by the parser)
@@ -45,7 +45,7 @@ def _faq_docs() -> list[dict]:
                 # the question, but the answer carries the retrievable detail.
                 "text": f"{row['q']}\n{row['a']}",
                 "meta": {
-                    "source_url": "https://www.atrium.com/faq",
+                    "source_url": "kb/raw/faq.json",
                     "doc_type": "faq",
                     "audience": row["cat"],
                     "topic": row["topic"],
@@ -76,9 +76,9 @@ def _page_docs() -> list[dict]:
     ]
 
 
-# Headings in policy-ai-agent-scope.md that are our commentary, not atrium's text.
+# Headings in policy-ai-agent-scope.md that are engineering commentary, not policy text.
 OUR_ANALYSIS_HEADINGS = {
-    "Constraints this imposes on the prototype",
+    "Constraints this imposes on the agents",
     "The access-path gap",
 }
 
@@ -104,9 +104,9 @@ def _policy_docs() -> list[dict]:
             if name in heading.lower():
                 agent = name
 
-        # The file also carries our own commentary on the policy. That must not
-        # be retrievable as though atrium published it — an agent citing our
-        # analysis as their stated position would be inventing a source.
+        # The file also carries engineering commentary on the policy. That must
+        # not be retrievable as though it were policy: an agent citing it as
+        # a stated position would be inventing a source.
         is_ours = heading in OUR_ANALYSIS_HEADINGS
         docs.append(
             {
@@ -114,9 +114,9 @@ def _policy_docs() -> list[dict]:
                 "text": body,
                 "meta": {
                     "source_url": (
-                        "docs/analysis — not published by atrium"
+                        "engineering commentary, not published policy"
                         if is_ours
-                        else "https://www.atrium.com/terms-ai-agent"
+                        else "kb/raw/policy-ai-agent-scope.md"
                     ),
                     "doc_type": "analysis" if is_ours else "policy",
                     "audience": "common",
@@ -169,7 +169,7 @@ def main() -> None:
     n_kb = _load(client, "atrium_kb", kb_docs)
     n_rules = _load(client, "design_principles", _principle_docs())
 
-    print(f"atrium_kb          {n_kb:>4} chunks")
+    print(f"atrium_kb         {n_kb:>4} chunks")
     print(f"design_principles {n_rules:>4} chunks")
     print(f"persisted to {CHROMA_DIR}/")
 

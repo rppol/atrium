@@ -72,7 +72,7 @@
   ],
 
   "delivery_route": {
-    "description": "The route atrium's Fitment clause makes the customer responsible for verifying. Split into the shared leg every delivery crosses and a final leg that depends on the destination room, because scoring a living-room sofa against a bedroom door produces false rejections.",
+    "description": "The route the Fitment clause makes the customer responsible for verifying. Split into the shared leg every delivery crosses and a final leg that depends on the destination room, because scoring a living-room sofa against a bedroom door produces false rejections.",
     "to_flat_door": [
       {"name": "lift car doors",   "kind": "door",     "width_cm": 85,  "height_cm": 210,
        "confidence": "assumed",

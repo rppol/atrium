@@ -1,6 +1,6 @@
-"""The atrium swarm's tool service.
+"""The Atrium swarm's tool service.
 
-Every factual claim the agents make about space, price, or atrium's own policy
+Every factual claim the agents make about space, price, or Atrium's policy
 has to come through here. The agents supply judgement; this supplies facts.
 
 Run:  uv run uvicorn app.main:app --reload
@@ -31,15 +31,15 @@ from app.geometry import (
 from app.home import load_home
 
 app = FastAPI(
-    title="atrium swarm tools",
+    title="Atrium swarm tools",
     version="0.1.0",
     description=(
-        "Grounding layer for the atrium agent swarm. Spatial answers are computed "
+        "Grounding layer for the Atrium agent swarm. Spatial answers are computed "
         "deterministically, never inferred by a model."
     ),
 )
 
-# Plan limits taken verbatim from https://www.atrium.com/pricing
+# Plan limits as described in kb/raw/pages.json
 PLANS = {
     "explorer": {"rooms": 1, "layouts": 5, "redesigns": 10},
     "active": {"rooms": 99, "layouts": 15, "redesigns": 20},
@@ -167,7 +167,7 @@ class QuotaRequest(BaseModel):
 
 @app.post("/kb/search", tags=["knowledge"])
 def kb_search(q: KbQuery) -> dict:
-    """Search what atrium says about itself: FAQs, policies, plans, agent scope."""
+    """Search what Atrium says about itself: FAQs, policies, plans, agent scope."""
     clauses = []
     if q.doc_type:
         clauses.append({"doc_type": q.doc_type})
@@ -310,7 +310,7 @@ def layout_validate(req: LayoutRequest) -> dict:
 def access_check(req: AccessRequest) -> dict:
     """Can the item physically *get to* the room?
 
-    This is the check atrium's Fitment clause makes the customer responsible for.
+    This is the check the Fitment clause makes the customer responsible for.
     Uses carton dimensions when supplied, assembled dimensions otherwise.
     """
     home, _ = _room_or_404(req.unit, req.room)
@@ -339,7 +339,7 @@ def access_check(req: AccessRequest) -> dict:
 
 @app.post("/plan/quota", tags=["plan"])
 def plan_quota(req: QuotaRequest) -> dict:
-    """Enforce the Explorer / Active limits published on atrium's pricing page."""
+    """Enforce the Explorer / Active limits described in the knowledge base."""
     limits = PLANS[req.plan]
     rooms_ok = req.rooms_used < limits["rooms"]
     layouts_ok = req.layouts_used < limits["layouts"]

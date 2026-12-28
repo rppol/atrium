@@ -45,10 +45,10 @@ def test_access_path_tool_tells_the_agent_to_prefer_carton_dimensions(tools):
     assert "carton" in desc.lower()
 
 
-def test_kb_tool_warns_that_analysis_is_not_atrium_published(tools):
+def test_kb_tool_warns_that_analysis_is_not_published_policy(tools):
     desc = next(t for t in tools if t.name == "search_atrium_kb").description
     assert "analysis" in desc.lower()
-    assert "not published by atrium" in desc.lower() or "NOT published" in desc
+    assert "NOT published" in desc
 
 
 def test_unreachable_backend_returns_actionable_json(monkeypatch):

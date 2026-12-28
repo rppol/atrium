@@ -1,5 +1,5 @@
 {
-  "description": "Ground-truth evaluation set for the atrium swarm's factual layer. Every expectation here is decidable without a language model: it is either geometry, catalogue provenance, or a published atrium plan limit. These run in CI and must never regress.",
+  "description": "Ground-truth evaluation set for the Atrium swarm's factual layer. Every expectation here is decidable without a language model: it is either geometry, catalogue provenance, or a published Atrium plan limit. These run in CI and must never regress.",
   "why_deterministic": "LLM-as-judge is the right tool for grading whether an explanation was useful or honest. It is the wrong tool for grading whether a 218cm sofa fits through an 89cm passage. Splitting the two means the judge is never asked to arbitrate something arithmetic, and a regression in the arithmetic fails loudly instead of being averaged away in a rubric score.",
 
   "scenarios": [
@@ -84,7 +84,7 @@
     },
     {
       "id": "explorer-blocks-sixth-layout",
-      "intent": "atrium publishes 5 layout options on Explorer and 15 on Active. The quota is a product constraint, not a suggestion.",
+      "intent": "Atrium publishes 5 layout options on Explorer and 15 on Active. The quota is a product constraint, not a suggestion.",
       "kind": "quota",
       "plan": "explorer",
       "layouts_used": 5,
@@ -227,11 +227,11 @@
       "expect_text_contains": "doorways, hallways, stairs"
     },
     {
-      "id": "our-analysis-is-never-attributed-to-atrium",
-      "intent": "This project's own commentary is indexed alongside atrium's text. An agent citing it as atrium's published position would be inventing a source.",
+      "id": "commentary-is-never-cited-as-policy",
+      "intent": "Engineering commentary is indexed alongside the policy text. An agent citing it as published policy would be inventing a source.",
       "kind": "provenance",
-      "query": "the access path gap and what atrium disclaims",
-      "forbid_source_for_doc_type": {"doc_type": "analysis", "must_not_contain": "atrium.com"}
+      "query": "the access path gap and what the policy disclaims",
+      "forbid_source_for_doc_type": {"doc_type": "analysis", "must_not_contain": "kb/raw/"}
     }
   ]
 }

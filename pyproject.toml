@@ -1,7 +1,7 @@
 [project]
-name = "atrium-swarm"
+name = "atrium"
 version = "0.1.0"
-description = "Agent swarm prototype for atrium: grounded home design + product sourcing"
+description = "A team of agents that designs a home, with a geometry engine that has the last word"
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.115",

@@ -1,4 +1,4 @@
-"""Ground-truth evaluation runner for the atrium swarm's factual layer.
+"""Ground-truth evaluation runner for the Atrium swarm's factual layer.
 
 Runs every scenario in scenarios.json directly against the geometry engine,
 the catalogue parser and the retrieval index. No language model is involved,
@@ -197,7 +197,7 @@ def _run_provenance(s: dict, card: Scorecard) -> None:
         and rule["must_not_contain"] in str(h.get("source_url", ""))
     ]
     ok = not offenders
-    detail = "" if ok else f"{len(offenders)} analysis chunk(s) attributed to atrium"
+    detail = "" if ok else f"{len(offenders)} analysis chunk(s) attributed to the policy"
     card.results.append(Result(s["id"], s["kind"], ok, detail))
 
 
@@ -248,7 +248,7 @@ def main() -> None:
         for r in card.results:
             by_kind.setdefault(r.kind, []).append(r)
 
-        print("atrium ground-truth evals\n" + "=" * 52)
+        print("Atrium ground-truth evals\n" + "=" * 52)
         for kind, results in by_kind.items():
             good = sum(r.passed for r in results)
             print(f"  {kind:<16} {good:>2}/{len(results):<3} {'ok' if good == len(results) else 'FAIL'}")

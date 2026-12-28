@@ -1,11 +1,8 @@
 """Deterministic spatial reasoning. No model ever decides whether something fits.
 
-atrium's AI Agent Disclaimers page warns that agent outputs "may be incomplete,
-inaccurate, or contain incorrect assumptions", and their FAQ tells users to verify
-"especially for measurements, installation, safety, or compliance". The policy's
-Fitment clause goes further and disclaims
-liability for whether an item "can be delivered, moved in, installed, or used as
-intended" through "doorways, hallways, stairs, and elevators".
+The agent policy (kb/raw/policy-ai-agent-scope.md) warns that agent outputs may
+rest on incorrect assumptions, and leaves the user to verify every measurement on
+the delivery route: doorways, hallways, stairs, and elevators.
 
 So this module answers two separate questions, and it answers them in Python:
 
@@ -1491,7 +1488,7 @@ def check_access_path(
 ) -> Verdict:
     """Walk the delivery route and test the item against each leg.
 
-    This is the check atrium's Fitment clause pushes onto the user. A sofa that
+    This is the check the Fitment clause leaves to the user. A sofa that
     fits the living room perfectly is still a return if it cannot clear the
     hallway.
 

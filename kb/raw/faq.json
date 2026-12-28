@@ -48,7 +48,7 @@
   {"cat": "common", "topic": "returns", "q": "How are refunds issued?", "a": "Refunds go to the original payment method after approval. Timing depends on your bank."},
   {"cat": "common", "topic": "returns", "q": "What if something is missing, damaged, or not delivered?", "a": "Report it immediately. Atrium will investigate and support the resolution process."},
 
-  {"cat": "common", "topic": "support", "q": "How do I contact support?", "a": "Use the in‑app Help option or email support@atrium.com."},
+  {"cat": "common", "topic": "support", "q": "How do I contact support?", "a": "Use the in‑app Help option or email support@atrium.example."},
   {"cat": "common", "topic": "trust", "q": "Is my data and payment information secure?", "a": "Yes. Atrium uses secure systems and complies with applicable data‑privacy laws."},
   {"cat": "common", "topic": "trust", "q": "Is my data shared?", "a": "Only what's necessary to fulfill orders (e.g., delivery/contact details) is shared with sellers/logistics partners. You can request access, correction, or deletion where applicable."},
   {"cat": "common", "topic": "trust", "q": "Are sellers and installers vetted?", "a": "Yes. Atrium monitors performance and takes action when standards aren't met."},

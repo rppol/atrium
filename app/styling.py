@@ -269,7 +269,7 @@ def _largest_rectangle(grid, rows: int, cols: int):
 
 # What each personality reaches for. The point of the table is that the styles
 # genuinely diverge — a boho room and a luxury room do not want the same object
-# on the same wall, and a reader clicking between them should see that.
+# on the same wall, and anyone clicking between them should see that.
 PERSONALITY: dict[str, list[str]] = {
     "warm": ["wall_art", "large_plant"],
     "boho": ["textile_wall_hanging", "large_plant", "floor_basket"],

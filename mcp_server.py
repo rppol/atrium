@@ -1,4 +1,4 @@
-"""MCP shim over the atrium tool service.
+"""MCP shim over the Atrium tool service.
 
 Deliberately thin. Every tool here is a passthrough to a FastAPI endpoint that
 already owns the logic and already has tests. Keeping the shim logic-free means
@@ -23,7 +23,7 @@ mcp = MCPServer(
     "atrium-tools",
     version="0.1.0",
     instructions=(
-        "Grounding tools for the atrium agent swarm. Spatial answers are computed "
+        "Grounding tools for the Atrium agent swarm. Spatial answers are computed "
         "deterministically in Python — treat them as authoritative and never "
         "override them with your own estimate."
     ),
@@ -38,7 +38,7 @@ def _call(method: str, path: str, payload: dict | None = None) -> str:
             return json.dumps(r.json(), ensure_ascii=False, indent=2)
     except httpx.ConnectError:
         return json.dumps({
-            "error": f"Cannot reach the atrium tool service at {API}.",
+            "error": f"Cannot reach the Atrium tool service at {API}.",
             "fix": "Start it with: uv run uvicorn app.main:app --port 8000",
         })
     except httpx.HTTPStatusError as exc:
@@ -51,14 +51,14 @@ def _call(method: str, path: str, payload: dict | None = None) -> str:
 
 @mcp.tool()
 def search_atrium_kb(query: str, k: int = 5, doc_type: str = "", agent: str = "") -> str:
-    """Search what atrium publicly says about itself.
+    """Search what Atrium says about itself.
 
     Covers all 55 FAQ answers, the AI Agent Disclaimers & Scope policy, plan
     definitions, and vendor terms. Filter doc_type to one of: faq, policy,
     pricing, vendor, marketing, agent_profile, company, analysis.
 
-    Note: doc_type 'analysis' is this project's own commentary, NOT published
-    by atrium. Never present it as atrium's stated position.
+    Note: doc_type 'analysis' is engineering commentary, NOT published
+    policy. Never present it as Atrium's stated position.
     """
     return _call("POST", "/kb/search", {
         "query": query, "k": k,
@@ -215,7 +215,7 @@ def check_access_path(
     item travels as panels, and judging it on assembled size rejects deliveries
     that would arrive fine.
 
-    This is the check atrium's Fitment clause makes the customer responsible for.
+    This is the check the Fitment clause makes the customer responsible for.
     """
     payload = {
         "unit": unit, "room": room,
@@ -236,7 +236,7 @@ def check_plan_quota(
     layouts_used: int = 0,
     redesigns_used: int = 0,
 ) -> str:
-    """Check the Explorer/Active limits published on atrium's pricing page.
+    """Check the Explorer/Active limits described in the knowledge base.
 
     Explorer: 1 room, 5 layouts, 10 re-designs per month.
     Active: multiple rooms, 15 layout revisions, 20 re-designs per month.

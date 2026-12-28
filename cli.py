@@ -1,7 +1,7 @@
-"""Command-line access to the atrium tool service.
+"""Command-line access to the Atrium tool service.
 
 A third caller onto the same FastAPI endpoints, alongside the MCP shim and the
-test suite. It exists for two reasons: it is what you demo on camera, and it
+test suite. It exists for two reasons: it is the quickest way to try a check by hand, and it
 lets the agents work in a session where the MCP server has not been mounted
 (`.mcp.json` is read at Claude Code startup).
 
@@ -36,7 +36,7 @@ def call(method: str, path: str, payload: dict | None = None) -> dict:
             return r.json()
     except httpx.ConnectError:
         sys.exit(
-            f"Cannot reach the atrium tool service at {API}.\n"
+            f"Cannot reach the Atrium tool service at {API}.\n"
             f"Start it with: uv run uvicorn app.main:app --port 8000"
         )
     except httpx.HTTPStatusError as exc:
@@ -69,7 +69,7 @@ def main() -> None:
     p.add_argument("query"); p.add_argument("--room"); p.add_argument("--max-price", type=float)
     p.add_argument("--max-width", type=float); p.add_argument("-k", type=int, default=6)
 
-    p = sub.add_parser("kb", help="search what atrium says about itself")
+    p = sub.add_parser("kb", help="search what Atrium says about itself")
     p.add_argument("query"); p.add_argument("--doc-type"); p.add_argument("-k", type=int, default=4)
 
     p = sub.add_parser("room", help="surveyed dimensions for one room")

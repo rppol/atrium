@@ -43,12 +43,12 @@ def test_kb_search_can_filter_to_policy_only(client):
     assert {h["doc_type"] for h in hits} == {"policy"}
 
 
-def test_kb_search_never_attributes_our_analysis_to_atrium(client):
-    """Our own commentary is indexed too. It must be labelled, not laundered."""
+def test_kb_search_never_cites_commentary_as_policy(client):
+    """Engineering commentary is indexed too. It must be labelled, not laundered."""
     r = client.post("/kb/search", json={"query": "the access path gap", "k": 3})
     for hit in r.json()["results"]:
         if hit["doc_type"] == "analysis":
-            assert "atrium.com" not in hit["source_url"]
+            assert not hit["source_url"].startswith("kb/raw/")
 
 
 # --------------------------------------------------------------------------

@@ -1,11 +1,7 @@
 # AI Agent Disclaimers & Scope
 
-Source: https://www.atrium.com/terms-ai-agent
-Last Updated (per page): 03 Feb 2026
-Captured: 2026-08-06
-
-This is the single most important document in the corpus. It is atrium's own definition
-of what each agent may and may not do. Every agent in this prototype is constrained by it.
+This is the single most important document in the corpus. It defines what each agent
+may and may not do, and every agent in this repo is constrained by it.
 
 ---
 
@@ -61,7 +57,7 @@ of what each agent may and may not do. Every agent in this prototype is constrai
 
 ---
 
-## Constraints this imposes on the prototype
+## Constraints this imposes on the agents
 
 These are enforced in the agent definitions and in the geometry engine, not merely documented.
 
@@ -77,7 +73,7 @@ These are enforced in the agent definitions and in the geometry engine, not mere
 
 ## The access-path gap
 
-The Fitment clause is the most revealing sentence on the page. atrium disclaims liability for
+The Fitment clause is the most important sentence in the policy. It disclaims liability for
 whether *"an item (e.g., a sofa) cannot be delivered, moved in, installed, or used as intended"* —
 and specifically names **doorways, hallways, stairs, and elevators**.
 
@@ -85,9 +81,7 @@ That is a different problem from "does the sofa fit in the room". A 218 cm sofa 
 room perfectly and still be undeliverable because it cannot turn the corner of a 100 cm hallway
 or enter a 75 cm door leaf.
 
-It is also, by their own admission, currently pushed onto the user. Their vendor page separately
-claims **27–43% reduction in returns "driven by better fit, visualization & expectations"** —
-so the commercial incentive to close this gap already exists on their side.
+The policy leaves that check to the user. This repo runs it instead.
 
 `geometry.py` therefore implements two distinct checks:
 

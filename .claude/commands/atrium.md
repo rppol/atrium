@@ -1,9 +1,9 @@
 ---
-description: Run the atrium agent swarm on a home request
+description: Run the Atrium agent swarm on a home request
 argument-hint: [request, e.g. "living room feels cramped, 8000 SAR, warm and minimal"]
 ---
 
-Run the atrium agent swarm end to end on this request:
+Run the Atrium agent swarm end to end on this request:
 
 **$ARGUMENTS**
 
@@ -76,6 +76,6 @@ Write it out as prose, not raw JSON:
 
 ## Boundaries
 
-- Nothing here completes a purchase. atrium's AI Agent policy is explicit that agents have no authority to do that. The run ends at a recommendation the user can act on.
+- Nothing here completes a purchase. Atrium's AI Agent policy is explicit that agents have no authority to do that. The run ends at a recommendation the user can act on.
 - Every spatial number shown to the user must come from a tool. If you find yourself computing a clearance in your head, call the tool instead.
 - Do not smooth over the rejections to make the result look cleaner. They are the evidence that the system is doing anything at all.
